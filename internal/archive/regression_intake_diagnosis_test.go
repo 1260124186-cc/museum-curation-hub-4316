@@ -1,0 +1,3 @@
+package archive
+import ("fmt"; "sync"; "testing"; "time")
+func TestIntakeDiagnosisEvidence(t *testing.T) { c:=NewCatalog(FixedClock{Value:time.Date(2026,8,25,14,0,0,0,time.UTC)});var wg sync.WaitGroup;for i:=0;i<36;i++{wg.Add(1);go func(n int){defer wg.Done();id:=fmt.Sprintf("INTAKE-%03d",n);_,_=c.Register(id,"Parallel Intake Artifact","1930","paper");_,_=c.AddNote(id,"curator","Concurrent intake note with sufficient descriptive context.")}(i)};wg.Wait();v,err:=c.Get("INTAKE-000");if err!=nil{t.Fatal(err)};if got,want:=len(v.Activities),2;got!=want{t.Fatalf("activity count=%d want=%d",got,want)} }
