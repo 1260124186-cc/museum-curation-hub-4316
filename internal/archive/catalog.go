@@ -52,6 +52,7 @@ func (c *Catalog) Get(accession string) (ArtifactView, error) {
 }
 func (c *Catalog) List(stage ArtifactStage) []Artifact {
 	c.mu.RLock()
+	defer c.mu.RUnlock()
 	result := make([]Artifact, 0, len(c.artifacts))
 	for _, artifact := range c.artifacts {
 		if stage == "" || artifact.Stage == stage {

@@ -40,6 +40,7 @@ func (c *Catalog) CountActivities(accession string) (int, error) {
 }
 func (c *Catalog) EarliestArtifact() (Artifact, bool) {
 	c.mu.RLock()
+	defer c.mu.RUnlock()
 	var chosen Artifact
 	found := false
 	for _, artifact := range c.artifacts {
