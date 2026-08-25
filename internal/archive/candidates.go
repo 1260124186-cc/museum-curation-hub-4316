@@ -10,6 +10,7 @@ type CandidateScore struct {
 
 func (c *Catalog) ReviewCandidates() []CandidateScore {
 	c.mu.RLock()
+	defer c.mu.RUnlock()
 	items := []CandidateScore{}
 	for _, artifact := range c.artifacts {
 		if artifact.Stage != StageDraft {

@@ -80,6 +80,7 @@ func (c *Catalog) ChecksFor(accession string) ([]PreservationCheck, error) {
 }
 func (c *Catalog) OpenCheckCount() int {
 	c.mu.RLock()
+	defer c.mu.RUnlock()
 	total := 0
 	for _, check := range c.checks {
 		if check.Status == CheckScheduled {
