@@ -24,8 +24,8 @@ func (c *Catalog) AddNote(accession, author, body string) (CuratorNote, error) {
 	return note, nil
 }
 func (c *Catalog) NotesFor(accession string) ([]CuratorNote, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	key := CanonicalAccession(accession)
 	if _, ok := c.artifacts[key]; !ok {
 		return nil, Missing("artifact", key)
@@ -39,7 +39,6 @@ func (c *Catalog) NotesFor(accession string) ([]CuratorNote, error) {
 		}
 		return notes[i].CreatedAt.Before(notes[j].CreatedAt)
 	})
-	c.recordLocked(key, "notes_viewed", "viewer", "opened curator notes")
 	return notes, nil
 }
 func (c *Catalog) HasSubstantiveNote(accession string) bool {

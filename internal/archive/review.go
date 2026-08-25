@@ -64,8 +64,8 @@ func (c *Catalog) DecideReview(id, decision, reviewer, reason string) (ReviewCas
 	return review, nil
 }
 func (c *Catalog) ReviewsFor(accession string) ([]ReviewCase, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	key := CanonicalAccession(accession)
 	if _, ok := c.artifacts[key]; !ok {
 		return nil, Missing("artifact", key)
@@ -78,7 +78,6 @@ func (c *Catalog) ReviewsFor(accession string) ([]ReviewCase, error) {
 			result = append(result, review)
 		}
 	}
-	c.recordLocked(key, "reviews_viewed", "viewer", "opened review history")
 	return result, nil
 }
 func (c *Catalog) PendingReview(accession string) (ReviewCase, bool) {

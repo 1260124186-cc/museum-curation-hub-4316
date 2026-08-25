@@ -41,14 +41,13 @@ func (c *Catalog) Register(accession, title, era, medium string) (Artifact, erro
 	return artifact, nil
 }
 func (c *Catalog) Get(accession string) (ArtifactView, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	key := CanonicalAccession(accession)
 	artifact, ok := c.artifacts[key]
 	if !ok {
 		return ArtifactView{}, Missing("artifact", key)
 	}
-	c.recordLocked(key, "artifact_viewed", "viewer", "loaded artifact details")
 	return c.viewLocked(artifact), nil
 }
 func (c *Catalog) List(stage ArtifactStage) []Artifact {

@@ -62,8 +62,8 @@ func (c *Catalog) CompleteCheck(id, actor, observation string, passed bool) (Pre
 	return check, nil
 }
 func (c *Catalog) ChecksFor(accession string) ([]PreservationCheck, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	key := CanonicalAccession(accession)
 	if _, ok := c.artifacts[key]; !ok {
 		return nil, Missing("artifact", key)
@@ -76,7 +76,6 @@ func (c *Catalog) ChecksFor(accession string) ([]PreservationCheck, error) {
 			result = append(result, check)
 		}
 	}
-	c.recordLocked(key, "checks_viewed", "viewer", "opened preservation checks")
 	return result, nil
 }
 func (c *Catalog) OpenCheckCount() int {
