@@ -7,6 +7,7 @@ func (c *Catalog) AddNote(accession, author, body string) (CuratorNote, error) {
 		return CuratorNote{}, err
 	}
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	key := CanonicalAccession(accession)
 	artifact, ok := c.artifacts[key]
 	if !ok {
@@ -20,7 +21,6 @@ func (c *Catalog) AddNote(accession, author, body string) (CuratorNote, error) {
 	artifact.UpdatedAt = note.CreatedAt
 	c.artifacts[key] = artifact
 	c.recordLocked(key, "note_added", note.Author, ShortText(note.Body, 72))
-	c.mu.Unlock()
 	return note, nil
 }
 func (c *Catalog) NotesFor(accession string) ([]CuratorNote, error) {

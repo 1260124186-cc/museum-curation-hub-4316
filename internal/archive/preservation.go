@@ -2,6 +2,7 @@ package archive
 
 func (c *Catalog) ScheduleCheck(accession, requestedBy string) (PreservationCheck, error) {
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	key := CanonicalAccession(accession)
 	artifact, ok := c.artifacts[key]
 	if !ok {
@@ -23,7 +24,6 @@ func (c *Catalog) ScheduleCheck(accession, requestedBy string) (PreservationChec
 	c.checks[check.ID] = check
 	c.artifactChecks[key] = append(c.artifactChecks[key], check.ID)
 	c.recordLocked(key, "preservation_scheduled", check.RequestedBy, "inspection scheduled")
-	c.mu.Unlock()
 	return check, nil
 }
 func (c *Catalog) CompleteCheck(id, actor, observation string, passed bool) (PreservationCheck, error) {
@@ -31,6 +31,7 @@ func (c *Catalog) CompleteCheck(id, actor, observation string, passed bool) (Pre
 		return PreservationCheck{}, err
 	}
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	check, ok := c.checks[id]
 	if !ok {
 		return PreservationCheck{}, Missing("preservation check", id)
@@ -58,7 +59,6 @@ func (c *Catalog) CompleteCheck(id, actor, observation string, passed bool) (Pre
 	artifact.UpdatedAt = now
 	c.artifacts[artifact.Accession] = artifact
 	c.checks[id] = check
-	c.mu.Unlock()
 	return check, nil
 }
 func (c *Catalog) ChecksFor(accession string) ([]PreservationCheck, error) {

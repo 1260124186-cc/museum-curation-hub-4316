@@ -29,6 +29,7 @@ func (c *Catalog) Register(accession, title, era, medium string) (Artifact, erro
 		return Artifact{}, err
 	}
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	key := CanonicalAccession(accession)
 	if _, exists := c.artifacts[key]; exists {
 		return Artifact{}, Conflict("accession already exists")
@@ -37,7 +38,6 @@ func (c *Catalog) Register(accession, title, era, medium string) (Artifact, erro
 	artifact := Artifact{Accession: key, Title: Compact(title), Era: Compact(era), Medium: Compact(medium), Stage: StageDraft, CreatedAt: now, UpdatedAt: now}
 	c.artifacts[key] = artifact
 	c.recordLocked(key, "artifact_registered", "curator", "registered "+ShortText(title, 60))
-	c.mu.Unlock()
 	return artifact, nil
 }
 func (c *Catalog) Get(accession string) (ArtifactView, error) {

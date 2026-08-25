@@ -2,6 +2,7 @@ package archive
 
 func (c *Catalog) SubmitReview(accession, submittedBy string) (ReviewCase, error) {
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	key := CanonicalAccession(accession)
 	artifact, ok := c.artifacts[key]
 	if !ok {
@@ -24,7 +25,6 @@ func (c *Catalog) SubmitReview(accession, submittedBy string) (ReviewCase, error
 	c.reviews[review.ID] = review
 	c.artifactReviews[key] = append(c.artifactReviews[key], review.ID)
 	c.recordLocked(key, "review_submitted", review.SubmittedBy, "awaiting peer review")
-	c.mu.Unlock()
 	return review, nil
 }
 func (c *Catalog) DecideReview(id, decision, reviewer, reason string) (ReviewCase, error) {
@@ -33,6 +33,7 @@ func (c *Catalog) DecideReview(id, decision, reviewer, reason string) (ReviewCas
 		return ReviewCase{}, err
 	}
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	review, ok := c.reviews[id]
 	if !ok {
 		return ReviewCase{}, Missing("review", id)
@@ -60,7 +61,6 @@ func (c *Catalog) DecideReview(id, decision, reviewer, reason string) (ReviewCas
 	artifact.UpdatedAt = now
 	c.artifacts[artifact.Accession] = artifact
 	c.reviews[id] = review
-	c.mu.Unlock()
 	return review, nil
 }
 func (c *Catalog) ReviewsFor(accession string) ([]ReviewCase, error) {
