@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "name": "museum-curation-hub",
+  "summary": "用于馆藏数字化整理、同行复核和保存状态检查的 Go 后端服务。",
+  "project_type": "馆藏策展工作流 Web API 服务",
+  "delivery_intro": "一款后端服务，处理馆藏档案登记、策展说明、同行复核和保存检查协同。",
+  "user_roles": [
+    "策展人",
+    "复核员",
+    "保存专员"
+  ],
+  "entities": [
+    "Artifact",
+    "CuratorNote",
+    "ReviewCase",
+    "PreservationCheck"
+  ],
+  "workflows": [
+    {
+      "id": "register_artifact",
+      "name": "登记与补充说明",
+      "actor": "策展人",
+      "entry": "POST /api/artifacts 与 POST /api/artifacts/{id}/notes",
+      "steps": [
+        "登记档案资料",
+        "补充策展说明并记录活动"
+      ],
+      "success": "档案可查询且保持 draft 阶段",
+      "failure": "重复标识或无效资料被拒绝",
+      "verification": "创建档案并添加说明后读取档案视图"
+    },
+    {
+      "id": "review_artifact",
+      "name": "提交和处理复核",
+      "actor": "策展人、复核员",
+      "entry": "POST /api/artifacts/{id}/submit-review 与 POST /api/reviews/{id}/decision",
+      "steps": [
+        "校验说明后提交复核",
+        "写入通过或退回结论"
+      ],
+      "success": "档案进入 reviewed 或回到 draft",
+      "failure": "缺少说明、未知复核事项或重复决定失败",
+      "verification": "提交复核后确认阶段与复核事项"
+    },
+    {
+      "id": "preservation_check",
+      "name": "保存检查",
+      "actor": "保存专员",
+      "entry": "POST /api/artifacts/{id}/preservation-checks 与 POST /api/preservation-checks/{id}/complete",
+      "steps": [
+        "为已复核档案安排检查",
+        "完成检查并更新观察结果"
+      ],
+      "success": "检查完成并更新档案检查时间",
+      "failure": "未复核档案或重复完成检查失败",
+      "verification": "安排并完成检查后读取档案视图"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "cmd/curationhub",
+      "responsibility": "启动 HTTP 服务并管理关闭信号",
+      "workflow_ids": [
+        "register_artifact",
+        "review_artifact",
+        "preservation_check"
+      ]
+    },
+    {
+      "package": "internal/api",
+      "responsibility": "HTTP 路由、请求解码和响应编码",
+      "workflow_ids": [
+        "register_artifact",
+        "review_artifact",
+        "preservation_check"
+      ]
+    },
+    {
+      "package": "internal/archive",
+      "responsibility": "档案状态、复核、保存检查和活动记录",
+      "workflow_ids": [
+        "register_artifact",
+        "review_artifact",
+        "preservation_check"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "artifact API",
+      "kind": "HTTP",
+      "workflow_ids": [
+        "register_artifact"
+      ]
+    },
+    {
+      "name": "review API",
+      "kind": "HTTP",
+      "workflow_ids": [
+        "review_artifact"
+      ]
+    },
+    {
+      "name": "preservation API",
+      "kind": "HTTP",
+      "workflow_ids": [
+        "preservation_check"
+      ]
+    }
+  ]
+}
