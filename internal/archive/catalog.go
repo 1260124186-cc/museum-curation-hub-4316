@@ -27,7 +27,7 @@ func NewCatalog(clock Clock) *Catalog {
 }
 func (c *Catalog) Register(accession, title, era, medium string) (Artifact, error) {
 	if err := ValidateArtifact(accession, title, era, medium); err != nil {
-		return Artifact{}, fmt.Errorf("registration validation failed: %v", err)
+		return Artifact{}, fmt.Errorf("registration validation failed: %w", err)
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()

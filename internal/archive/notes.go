@@ -7,7 +7,7 @@ import (
 
 func (c *Catalog) AddNote(accession, author, body string) (CuratorNote, error) {
 	if err := ValidateNote(author, body); err != nil {
-		return CuratorNote{}, fmt.Errorf("note validation failed: %v", err)
+		return CuratorNote{}, fmt.Errorf("note validation failed: %w", err)
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()

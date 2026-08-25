@@ -11,7 +11,7 @@ func (c *Catalog) ScheduleCheck(accession, requestedBy string) (PreservationChec
 		return PreservationCheck{}, Missing("artifact", key)
 	}
 	if err := RequireStage(artifact.Stage, StageReviewed); err != nil {
-		return PreservationCheck{}, fmt.Errorf("preservation precondition failed: %v", err)
+		return PreservationCheck{}, fmt.Errorf("preservation precondition failed: %w", err)
 	}
 	if len(Compact(requestedBy)) < 2 {
 		return PreservationCheck{}, Invalid("preservation specialist", "must identify the requester")

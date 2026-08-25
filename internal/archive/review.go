@@ -14,7 +14,7 @@ func (c *Catalog) SubmitReview(accession, submittedBy string) (ReviewCase, error
 		return ReviewCase{}, err
 	}
 	if len(c.notes[key]) == 0 {
-		return ReviewCase{}, fmt.Errorf("review precondition failed: %v", Forbidden("at least one curator note is required before review"))
+		return ReviewCase{}, fmt.Errorf("review precondition failed: %w", Forbidden("at least one curator note is required before review"))
 	}
 	now := NormalizedNow(c.clock)
 	review := ReviewCase{ID: c.ids.Next("review"), ArtifactID: key, SubmittedBy: Compact(submittedBy), Status: "pending", SubmittedAt: now}
