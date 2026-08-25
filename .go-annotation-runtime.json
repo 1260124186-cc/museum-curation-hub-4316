@@ -1,0 +1,45 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "go run ./cmd/curationhub",
+    "startup_timeout_seconds": 30,
+    "health": {
+      "url": "http://127.0.0.1:18082/healthz",
+      "method": "GET",
+      "status": 200,
+      "contains": "ok"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18082/api/artifacts",
+      "method": "POST",
+      "body": "{\"accession\":\"RUNTIME-01\",\"title\":\"Runtime Vase\",\"era\":\"1920\",\"medium\":\"ceramic\"}",
+      "status": 201,
+      "contains": "RUNTIME-01"
+    }
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "register_artifact",
+      "url": "http://127.0.0.1:18082/api/artifacts",
+      "method": "POST",
+      "body": "{\"accession\":\"WF-REGISTER\",\"title\":\"Workflow Plate\",\"era\":\"1918\",\"medium\":\"porcelain\"}",
+      "status": 201,
+      "contains": "WF-REGISTER"
+    },
+    {
+      "workflow_id": "review_artifact",
+      "url": "http://127.0.0.1:18082/api/artifacts/WF-REGISTER/notes",
+      "method": "POST",
+      "body": "{\"author\":\"runtime-curator\",\"body\":\"Condition notes are complete for review.\"}",
+      "status": 201,
+      "contains": "runtime-curator"
+    },
+    {
+      "workflow_id": "preservation_check",
+      "url": "http://127.0.0.1:18082/api/artifacts/WF-REGISTER",
+      "method": "GET",
+      "status": 200,
+      "contains": "Workflow Plate"
+    }
+  ]
+}
