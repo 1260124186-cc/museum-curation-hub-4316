@@ -41,7 +41,7 @@ func (c *Catalog) DecideReview(id, decision, reviewer, reason string) (ReviewCas
 		return ReviewCase{}, Missing("review", id)
 	}
 	if review.Status != "pending" {
-		return ReviewCase{}, fmt.Errorf("review decision conflict: %v", Conflict("review was already decided"))
+		return ReviewCase{}, fmt.Errorf("review decision conflict: %w", Conflict("review was already decided"))
 	}
 	artifact := c.artifacts[review.ArtifactID]
 	if err := RequireStage(artifact.Stage, StageReviewPending); err != nil {

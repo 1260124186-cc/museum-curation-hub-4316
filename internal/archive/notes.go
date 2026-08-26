@@ -14,7 +14,7 @@ func (c *Catalog) AddNote(accession, author, body string) (CuratorNote, error) {
 	key := CanonicalAccession(accession)
 	artifact, ok := c.artifacts[key]
 	if !ok {
-		return CuratorNote{}, fmt.Errorf("note target lookup failed: %v", Missing("artifact", key))
+		return CuratorNote{}, fmt.Errorf("note target lookup failed: %w", Missing("artifact", key))
 	}
 	if artifact.Stage == StageReviewPending {
 		return CuratorNote{}, Forbidden("notes cannot change while a review is pending")

@@ -39,7 +39,7 @@ func (c *Catalog) CompleteCheck(id, actor, observation string, passed bool) (Pre
 		return PreservationCheck{}, Missing("preservation check", id)
 	}
 	if check.Status != CheckScheduled {
-		return PreservationCheck{}, fmt.Errorf("inspection completion conflict: %v", Conflict("inspection was already completed"))
+		return PreservationCheck{}, fmt.Errorf("inspection completion conflict: %w", Conflict("inspection was already completed"))
 	}
 	artifact, ok := c.artifacts[check.ArtifactID]
 	if !ok {

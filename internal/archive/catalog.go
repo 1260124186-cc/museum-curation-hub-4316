@@ -47,7 +47,7 @@ func (c *Catalog) Get(accession string) (ArtifactView, error) {
 	key := CanonicalAccession(accession)
 	artifact, ok := c.artifacts[key]
 	if !ok {
-		return ArtifactView{}, fmt.Errorf("artifact lookup failed: %v", Missing("artifact", key))
+		return ArtifactView{}, fmt.Errorf("artifact lookup failed: %w", Missing("artifact", key))
 	}
 	return c.viewLocked(artifact), nil
 }
