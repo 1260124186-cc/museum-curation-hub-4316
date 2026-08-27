@@ -11,6 +11,7 @@ type Metrics struct {
 
 func (c *Catalog) Metrics() Metrics {
 	c.mu.RLock()
+	defer c.mu.RUnlock()
 	metric := Metrics{TotalArtifacts: len(c.artifacts)}
 	for _, artifact := range c.artifacts {
 		switch artifact.Stage {

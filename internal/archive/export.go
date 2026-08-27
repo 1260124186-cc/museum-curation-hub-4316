@@ -17,6 +17,7 @@ func (c *Catalog) ExportJSON() ([]byte, error) {
 }
 func (c *Catalog) ExportForStage(stage ArtifactStage) ([]ArtifactView, error) {
 	c.mu.RLock()
+	defer c.mu.RUnlock()
 	result := []ArtifactView{}
 	for _, artifact := range c.artifacts {
 		if artifact.Stage == stage {
