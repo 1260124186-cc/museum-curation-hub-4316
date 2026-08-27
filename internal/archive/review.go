@@ -82,6 +82,7 @@ func (c *Catalog) ReviewsFor(accession string) ([]ReviewCase, error) {
 }
 func (c *Catalog) PendingReview(accession string) (ReviewCase, bool) {
 	c.mu.RLock()
+	defer c.mu.RUnlock()
 	for _, id := range c.artifactReviews[CanonicalAccession(accession)] {
 		item := c.reviews[id]
 		if item.Status == "pending" {

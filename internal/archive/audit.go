@@ -9,6 +9,7 @@ type IntegrityIssue struct {
 
 func (c *Catalog) AuditIntegrity() []IntegrityIssue {
 	c.mu.RLock()
+	defer c.mu.RUnlock()
 	issues := []IntegrityIssue{}
 	for id, artifact := range c.artifacts {
 		if id != artifact.Accession {
